@@ -107,11 +107,12 @@ internal class GameTaskManager
 
         using var stream = File.OpenRead(filePath);
         var mat = Mat.FromStream(stream, flags);
-        if (captureWidth < 1920)
+        var minScale = Math.Min(captureWidth / 1920d, captureHeight / 1080d);
+        if (minScale < 1d)
         {
             using (mat)
             {
-                return ResizeHelper.Resize(mat, captureWidth / 1920d);
+                return ResizeHelper.Resize(mat, minScale);
             }
         }
 

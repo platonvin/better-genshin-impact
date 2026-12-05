@@ -85,9 +85,10 @@ public sealed class AutoPickAssets
             Name = "chatPick" + key,
             RecognitionType = RecognitionTypes.TemplateMatch,
             TemplateImageMat = GameTaskManager.LoadAssetImage("AutoPick", key + ".png", captureSize.Width, captureSize.Height),
-            RegionOfInterest = new Rect((int)(1200 * AssetScale),
+            // 按宽度取比例（1080p 下与原来等价：x=1200, w=50），高度已随 CaptureHeight 自适应
+            RegionOfInterest = new Rect((int)(captureSize.Width * 0.625),
                 (int)(350 * AssetScale),
-                (int)(50 * AssetScale),
+                (int)(captureSize.Width * 0.026),
                 CaptureHeight - (int)(220 * AssetScale) - (int)(350 * AssetScale)),
             DrawOnWindow = false
         }.InitTemplate();

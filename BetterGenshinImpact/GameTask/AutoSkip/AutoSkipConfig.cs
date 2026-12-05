@@ -131,16 +131,16 @@ public partial class AutoSkipConfig : ObservableObject
 
     public bool IsClickFirstChatOption()
     {
-        return ClickChatOption == "优先选择第一个选项";
+        return ClickChatOption == "优先选择第一个选项" || ClickChatOption == "Prioritize the first option";
     }
 
     public bool IsClickRandomChatOption()
     {
-        return ClickChatOption == "随机选择选项";
+        return ClickChatOption == "随机选择选项" || ClickChatOption == "Randomize option selection";
     }
     public bool IsClickNoneChatOption()
     {
-        return ClickChatOption == "不选择选项";
+        return ClickChatOption == "不选择选项" || ClickChatOption == "Don't select any option";
     }
 
     /// <summary>

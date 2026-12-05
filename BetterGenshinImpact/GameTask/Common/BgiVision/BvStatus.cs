@@ -436,18 +436,15 @@ public static partial class Bv
     {
         try
         {
-            var x = 1683;
-            var y = 1051;
-            var width = 234;
-            var height = 28;
             var scale = runtime.SystemInfo.AssetScale;
-            
-            x = (int)Math.Round(x * scale);
-            y = (int)Math.Round(y * scale);
-            width = (int)Math.Round(width * scale);
-            height = (int)Math.Round(height * scale);
-            
+
             using var region = runtime.CaptureToRectArea();
+            // 右下角锚定：1080p 下为 (1683,1051,234,28)，即右 margin 3px、下 margin 1px；兼容 16:10 纵向偏移
+            // Right-bottom anchored (right margin 3px, bottom margin 1px at scale 1); 16:10-safe.
+            var width = (int)Math.Round(234 * scale);
+            var height = (int)Math.Round(28 * scale);
+            var x = (int)Math.Round(region.Width - (3 + 234) * scale);
+            var y = (int)Math.Round(region.Height - (1 + 28) * scale);
             var recognitionObjectOcr = RecognitionObject.Ocr(x, y, width, height);
             var res = region.Find(recognitionObjectOcr);
             if (res?.Text == null) return 0;

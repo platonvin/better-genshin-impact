@@ -582,7 +582,7 @@ public partial class AutoSkipTrigger : ITaskTrigger
     }
 
     /// <summary>
-    /// 领取每日委托奖励 后 10s 寻找原石是否出现，出现则点击(960, 900)坐标处
+    /// 领取每日委托奖励 后 10s 寻找原石是否出现，出现则点击原石图标处
     /// </summary>
     private void GetDailyRewardsEsc(AutoSkipConfig config, CaptureContent content)
     {
@@ -599,8 +599,17 @@ public partial class AutoSkipTrigger : ITaskTrigger
         content.CaptureRectArea.Find(GetRecognitionObject("Primogem", content.CaptureRectArea), primogemRa =>
         {
             Thread.Sleep(100);
-            _runtime.GameRegion1080PPosMove(960, 900);
-            InputHub.Background.Mouse.LeftButtonClick();
+            // 点击识别到的原石图标本身，而非固定 1080p 坐标，兼容 16:10 纵向偏移
+            // Click the detected primogem icon instead of a fixed 1080p point for 16:10.
+            RefreshOperationMode();
+            if (UseBackgroundOperation && !_runtime.Window.IsForeground)
+            {
+                primogemRa.BackgroundClick();
+            }
+            else
+            {
+                primogemRa.Click();
+            }
             _prevGetDailyRewardsTime = DateTime.MinValue;
             primogemRa.Dispose();
         });
@@ -703,10 +712,10 @@ public partial class AutoSkipTrigger : ITaskTrigger
             // 第一个元素就是最下面的
             chatOptionResultList = [.. chatOptionResultList.OrderByDescending(r => r.Y)];
 
-            // 通过最下面的气泡框来文字识别
+            // 通过最下面的气泡框来文字识别（宽度按捕获宽度取比例，1080p 下与原来等价：w≈535）
             var lowest = chatOptionResultList[0];
             var ocrRect = new Rect((int)(lowest.X + lowest.Width + 8 * assetScale), region.Height / 12,
-                (int)(535 * assetScale), (int)(lowest.Y + lowest.Height + 30 * assetScale - region.Height / 12d));
+                (int)(region.Width * 0.279), (int)(lowest.Y + lowest.Height + 30 * assetScale - region.Height / 12d));
             var ocrResList = region.FindMulti(new RecognitionObject
             {
                 RecognitionType = RecognitionTypes.Ocr,
@@ -1194,10 +1203,11 @@ public partial class AutoSkipTrigger : ITaskTrigger
 
     private bool TryHandleBottomTriangle(ImageRegion captureRegion, Action<ImageRegion, Rect, double> onFound)
     {
-        // 屏幕底部中间，实心三角的位置
+        // 屏幕底部中间，实心三角的位置。按底部锚定，兼容 16:10（1080p 下与原来等价：x=W/2-15s, y=H-100s）。
+        // Bottom-anchored so taller 16:10 frames still hit the advance triangle; identical at 1080p.
         var scale = _runtime.SystemInfo.AssetScale;
         //不同场景的三角高度不同,几乎不能再小了
-        using var croppedRegion = captureRegion.DeriveCrop(945 * scale, 980 * scale, 30 * scale, 80 * scale);
+        using var croppedRegion = captureRegion.DeriveCrop(captureRegion.Width / 2d - 15 * scale, captureRegion.Height - 100 * scale, 30 * scale, 80 * scale);
 
         using var hsv = new Mat();
         Cv2.CvtColor(croppedRegion.SrcMat, hsv, ColorConversionCodes.BGR2HSV);
@@ -1232,10 +1242,10 @@ public partial class AutoSkipTrigger : ITaskTrigger
     private void CloseCharacterPopup(CaptureContent content)
     {
         using var srcMat = content.CaptureRectArea.SrcMat.Clone();
-        var scale = _runtime.SystemInfo.AssetScale;
-        // 把被角色头像遮挡的矩形闭合（假设矩形存在）
-        Cv2.Rectangle(srcMat, new Rect((int)(240 * scale), (int)(395 * scale), (int)(300 * scale), (int)(50 * scale)), new Scalar(229, 241, 245), -1);
-        Cv2.Rectangle(srcMat, new Rect((int)(290 * scale), (int)(660 * scale), (int)(210 * scale), (int)(40 * scale)), new Scalar(101, 82, 74), -1);
+        // 把被角色头像遮挡的矩形闭合（假设矩形存在）。按帧尺寸取比例，兼容 16:10（1080p 下与原来等价）。
+        // Fractions of frame size so 16:10 works; identical at 1080p.
+        Cv2.Rectangle(srcMat, new Rect((int)(srcMat.Width * 0.125), (int)(srcMat.Height * 0.3657), (int)(srcMat.Width * 0.15625), (int)(srcMat.Height * 0.0463)), new Scalar(229, 241, 245), -1);
+        Cv2.Rectangle(srcMat, new Rect((int)(srcMat.Width * 0.151), (int)(srcMat.Height * 0.6111), (int)(srcMat.Width * 0.1094), (int)(srcMat.Height * 0.037)), new Scalar(101, 82, 74), -1);
         
         using var hsv = new Mat();
         Cv2.CvtColor(srcMat, hsv, ColorConversionCodes.BGR2HSV);

@@ -16,6 +16,7 @@ using System.Windows;
 using BetterGenshinImpact.GameTask;
 using BetterGenshinImpact.GameTask.Common;
 using BetterGenshinImpact.GameTask.SkillCd;
+using BetterGenshinImpact.Service.I18n;
 using Microsoft.Extensions.Logging;
 using Wpf.Ui;
 
@@ -23,7 +24,9 @@ namespace BetterGenshinImpact.ViewModel.Pages;
 
 public partial class TriggerSettingsPageViewModel : ViewModel
 {
-    [ObservableProperty] private string[] _clickChatOptionNames = ["优先选择第一个选项", "随机选择选项", "优先选择最后一个选项", "不选择选项"];
+    // 下拉选项通过 I18nService 翻译显示，存档仍以中文原文为准（见 SelectedClickChatOption 映射）。
+    // NOTE: dropdown items are translated for display; canonical stored values stay zh-Hans.
+    [ObservableProperty] private string[] _clickChatOptionNames = [I18nService.Instance.Translate("优先选择第一个选项"), I18nService.Instance.Translate("随机选择选项"), I18nService.Instance.Translate("优先选择最后一个选项"), I18nService.Instance.Translate("不选择选项")];
 
     [ObservableProperty] private string[] _selectChatOptionTypeNames = [SelectChatOptionTypes.UseMouse, SelectChatOptionTypes.UseInteractionKey];
 
@@ -38,9 +41,74 @@ public partial class TriggerSettingsPageViewModel : ViewModel
     [ObservableProperty] private Dictionary<string, string> _pictureInPictureSourceTypeDict =
         new()
         {
-            { nameof(PictureSourceType.CaptureLoop), "60帧模式" },
-            { nameof(PictureSourceType.TriggerDispatcher), "截图器供图" }
+            { nameof(PictureSourceType.CaptureLoop), I18nService.Instance.Translate("60帧模式") },
+            { nameof(PictureSourceType.TriggerDispatcher), I18nService.Instance.Translate("截图器供图") }
         };
+
+    /// <summary>
+    /// 对话选项的中文标准值（存档与逻辑判断以此为准，英文仅用于显示）。
+    /// Canonical zh-Hans values for ClickChatOption; config/logic always compare against these.
+    /// </summary>
+    private static readonly string[] ClickChatOptionCanonicalNames = ["优先选择第一个选项", "随机选择选项", "优先选择最后一个选项", "不选择选项"];
+
+    /// <summary>
+    /// 下拉框显示值与中文标准值互转（语言切换后需重启生效）。
+    /// Maps between translated display strings and canonical zh-Hans stored values.
+    /// </summary>
+    public string SelectedClickChatOption
+    {
+        get => ToDisplayClickChatOption(Config.AutoSkipConfig.ClickChatOption);
+        set
+        {
+            Config.AutoSkipConfig.ClickChatOption = ToCanonicalClickChatOption(value);
+            OnPropertyChanged();
+        }
+    }
+
+    private static string ToDisplayClickChatOption(string? canonical)
+    {
+        if (string.IsNullOrEmpty(canonical))
+        {
+            return I18nService.Instance.Translate(ClickChatOptionCanonicalNames[0]);
+        }
+
+        // 已是标准中文值则按当前语言翻译；英文旧存档也做兼容
+        var canonicalMatch = ClickChatOptionCanonicalNames.FirstOrDefault(c => c == canonical);
+        if (canonicalMatch != null)
+        {
+            return I18nService.Instance.Translate(canonicalMatch);
+        }
+
+        var enMatch = ClickChatOptionEnglishNames.Value.FirstOrDefault(e => e == canonical);
+        if (enMatch != null)
+        {
+            var idx = Array.IndexOf(ClickChatOptionEnglishNames.Value, enMatch);
+            return I18nService.Instance.Translate(ClickChatOptionCanonicalNames[idx]);
+        }
+
+        return canonical;
+    }
+
+    private static readonly Lazy<string[]> ClickChatOptionEnglishNames = new(() => ["Prioritize the first option", "Randomize option selection", "Prioritize the last option", "Don't select any option"]);
+
+    private static string ToCanonicalClickChatOption(string? display)
+    {
+        if (string.IsNullOrEmpty(display))
+        {
+            return ClickChatOptionCanonicalNames[0];
+        }
+
+        for (var i = 0; i < ClickChatOptionCanonicalNames.Length; i++)
+        {
+            var canonical = ClickChatOptionCanonicalNames[i];
+            if (display == canonical || display == I18nService.Instance.Translate(canonical) || display == ClickChatOptionEnglishNames.Value[i])
+            {
+                return canonical;
+            }
+        }
+
+        return display;
+    }
 
     public AllConfig Config { get; set; }
 

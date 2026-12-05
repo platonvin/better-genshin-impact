@@ -650,7 +650,7 @@
                               Grid.Column="1"
                               Margin="0,0,8,0"
                               ItemsSource="{Binding ClickChatOptionNames}"
-                              SelectedItem="{Binding Config.AutoSkipConfig.ClickChatOption, Mode=TwoWay}" />
+                              SelectedItem="{Binding SelectedClickChatOption, Mode=TwoWay}" />
                 </Grid>
                 <Grid Margin="16">
                     <Grid.RowDefinitions>

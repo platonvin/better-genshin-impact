@@ -14,6 +14,10 @@
   "Domain.ChallengeCompleted": "(Challenge|Completed)",
   "Domain.AutoLeaving": "Leaving",
   "Domain.LeyLineDisorder": "Ley.*Line.*Disorder",
+  "Domain.MatchingChallenge": "Matching.*Challenge",
+  "Domain.QuickSetup": "Quick.*Setup",
+  "Domain.LimitedTimeFullyOpen": "Fully.*Open",
+  "Domain.LimitedTimeOpen": "Limited.*Open",
   "Domain.SinglePlayerChallenge": "SinglePlayer",
   "Domain.StartChallenge": "StartChallenge",
   "Domain.RetryPrompt": "still.*[Dd]omain",
@@ -58,5 +62,10 @@
   "Guild.Katheryne": "Katheryne",
   "Guild.Daily": "Daily",
   "Guild.Expedition": "Expedition",
-  "Crafting.Craft": "Craft"
+  "Crafting.Craft": "Craft",
+  "SereniteaPot.Ayuan": "Tubby",
+  "SereniteaPot.Tubby": "Tubby|Teapot.*Spirit",
+  "SereniteaPot.TubbyTitle": "Tubby",
+  "SereniteaPot.Trust": "Trust",
+  "SereniteaPot.RealmDepot": "Realm.*Depot"
 }

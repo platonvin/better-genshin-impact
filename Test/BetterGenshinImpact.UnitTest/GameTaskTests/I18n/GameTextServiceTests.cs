@@ -28,15 +28,7 @@ namespace BetterGenshinImpact.UnitTest.GameTaskTests.I18n
             ],
             ["en"] =
             [
-                "Domain.MatchingChallenge",
-                "Domain.QuickSetup",
-                "Domain.LimitedTimeFullyOpen",
-                "Domain.LimitedTimeOpen",
-                "SereniteaPot.Ayuan",
-                "SereniteaPot.Tubby",
-                "SereniteaPot.TubbyTitle",
-                "SereniteaPot.Trust",
-                "SereniteaPot.RealmDepot",
+                // 2026-12-06 fork: en 译文已补齐（Domain 4 + SereniteaPot 5），保留空基线防止回归
             ],
             ["fr"] =
             [
@@ -122,7 +114,9 @@ namespace BetterGenshinImpact.UnitTest.GameTaskTests.I18n
         [Fact]
         public void Get_MissingInLanguage_ShouldFallbackToBaseLanguage()
         {
-            Assert.Equal("快速编队", CreateSut().Get(GameTextKeys.Domain.QuickSetup, "en"));
+            // en 已补译文，直接返回英文；fr 仍缺失，回退中文基线
+            Assert.Equal("Quick.*Setup", CreateSut().Get(GameTextKeys.Domain.QuickSetup, "en"));
+            Assert.Equal("快速编队", CreateSut().Get(GameTextKeys.Domain.QuickSetup, "fr"));
         }
 
         [Theory]

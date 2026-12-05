@@ -11,7 +11,7 @@ internal readonly record struct CaptureSize
     public int Width { get; }
     public int Height { get; }
 
-    public double AssetScale => Math.Min(Width / 1920d, 1d);
+    public double AssetScale => Math.Min(Math.Min(Width / 1920d, Height / 1080d), 1d);
     public Rect CaptureRect => new(0, 0, Width, Height);
 
     public CaptureSize(int width, int height)

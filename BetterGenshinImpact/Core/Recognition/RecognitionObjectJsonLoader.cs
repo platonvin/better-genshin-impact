@@ -111,7 +111,12 @@ public static class RecognitionObjectJsonLoader
             _config = config;
             _context = context;
             _captureRect = new Rect(0, 0, context.CaptureWidth, context.CaptureHeight);
-            _assetScale = context.CaptureWidth < 1920 ? context.CaptureWidth / 1920d : 1d;
+            // 取宽高缩放比中的较小值，保持非 16:9 分辨率下的宽高比不失真（16:10 下与原来等价）
+            _assetScale = Math.Min(context.CaptureWidth / 1920d, context.CaptureHeight / 1080d);
+            if (_assetScale > 1d)
+            {
+                _assetScale = 1d;
+            }
         }
 
         public RecognitionObject BuildRecognitionObject(string objectName, RecognitionObjectJsonConfig config)
