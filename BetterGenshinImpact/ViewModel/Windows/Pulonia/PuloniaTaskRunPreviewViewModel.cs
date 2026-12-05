@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using BetterGenshinImpact.Pulonia.Models;
 using BetterGenshinImpact.Pulonia.Services;
+using BetterGenshinImpact.Service.I18n;
 using BetterGenshinImpact.ViewModel.Pages.Pulonia;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -123,7 +124,7 @@ public partial class PuloniaTaskRunPreviewViewModel : ObservableObject
     {
         _session = session;
         _document = document;
-        _typeNames = session.TaskService.Definitions.ToDictionary(item => item.TaskType, item => item.DisplayName, StringComparer.Ordinal);
+        _typeNames = session.TaskService.Definitions.ToDictionary(item => item.TaskType, item => I18nService.Instance.Translate(item.DisplayName), StringComparer.Ordinal);
         // 账户选项取会话最近读取的账户目录；页面临时查看其他账户时，本窗口也从该账户开始
         AccountOptions = session.CooldownAccountProfiles.Select(account => new PuloniaCooldownFilterOption(account.Id, account.Name))
             .ToArray();

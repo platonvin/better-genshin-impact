@@ -4,6 +4,8 @@
 
 中文原文同时作为 i18n Key 和默认文案，因此 XAML 设计器可以直接显示中文；当目标语言没有对应翻译，或翻译值为空时，程序运行时也会回退显示这个中文 Key。
 
+同步来源：XAML 中的 `{i18n:T 中文原文}`（全部属性）、C# 中的 `I18nService.Instance.Translate("中文原文")` 与 `new HotKeySettingModel("...")` / `new StatusItem("...")`，以及独立任务声明 `[SoloTaskInfo(TaskId, "显示名", Group = "分组", Description = "...")]` 中的字符串字面量。
+
 ## 快速开始
 
 请在仓库根目录运行：

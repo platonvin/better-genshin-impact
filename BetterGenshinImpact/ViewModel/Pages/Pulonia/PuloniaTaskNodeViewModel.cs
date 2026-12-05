@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using BetterGenshinImpact.Pulonia.Executors;
 using BetterGenshinImpact.Pulonia.Models;
 using BetterGenshinImpact.Pulonia.Services;
+using BetterGenshinImpact.Service.I18n;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Wpf.Ui.Controls;
@@ -60,21 +61,21 @@ public partial class PuloniaTaskNodeViewModel : ObservableObject
     public string TaskType => _model.TaskType;
 
     /// <summary>
-    /// 用户可见的任务类型名称。
+    /// 用户可见的任务类型名称。中文原文同时是 i18n Key，按当前界面语言翻译；类型键保持英文不变。
     /// </summary>
     public string TypeDisplayName => _model.Source?.Kind switch
     {
-        "plan" => "计划引用",
-        "directory" => "目录引用",
+        "plan" => I18nService.Instance.Translate("计划引用"),
+        "directory" => I18nService.Instance.Translate("目录引用"),
         _ => _model.TaskType switch
         {
-            "group" => "分组",
-            "pathing" => "地图追踪",
-            "javascript" => "JS 脚本",
-            "keymouse" => "录制回放",
-            "shell" => "Shell",
-            "csharp" => "进程内 C#",
-            _ when PuloniaSoloTaskExecutor.IsSoloTaskType(_model.TaskType) => "独立任务",
+            "group" => I18nService.Instance.Translate("分组"),
+            "pathing" => I18nService.Instance.Translate("地图追踪"),
+            "javascript" => I18nService.Instance.Translate("JS 脚本"),
+            "keymouse" => I18nService.Instance.Translate("录制回放"),
+            "shell" => I18nService.Instance.Translate("Shell"),
+            "csharp" => I18nService.Instance.Translate("进程内 C#"),
+            _ when PuloniaSoloTaskExecutor.IsSoloTaskType(_model.TaskType) => I18nService.Instance.Translate("独立任务"),
             _ => _model.TaskType
         }
     };
@@ -115,7 +116,7 @@ public partial class PuloniaTaskNodeViewModel : ObservableObject
 
     /// <summary>任务当前使用资源正文声明的版本号，仅用于界面展示。</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ResourceUpdateText), nameof(ResourceUpdateToolTip), nameof(ResourceVersionText))]
+    [NotifyPropertyChangedFor(nameof(ResourceUpdateText), nameof(ResourceUpdateToolTip), nameof(ResourceVersionText), nameof(ResourceVersionDisplayText))]
     private string? _approvedDeclaredVersion;
 
     /// <summary>本机仓库当前资源正文声明的版本号，仅用于界面展示。</summary>
@@ -167,7 +168,7 @@ public partial class PuloniaTaskNodeViewModel : ObservableObject
         => version is { Length: > 14 } ? version[..13] + "…" : version ?? string.Empty;
 
     /// <summary>
-    /// 当前固定的资源版本摘要。
+    /// 当前固定的资源版本摘要。中文状态同时是 i18n Key，按当前界面语言翻译；版本号原文原样返回。
     /// </summary>
     public string ResourceVersionText
     {
@@ -177,12 +178,18 @@ public partial class PuloniaTaskNodeViewModel : ObservableObject
                 ? _model.Source.Version
                 : _model.ResourceVersion;
             if (!string.IsNullOrWhiteSpace(ApprovedDeclaredVersion)) return ApprovedDeclaredVersion;
-            return string.IsNullOrWhiteSpace(version) ? "未固定" : "已固定";
+            return string.IsNullOrWhiteSpace(version) ? I18nService.Instance.Translate("未固定") : I18nService.Instance.Translate("已固定");
         }
     }
 
     /// <summary>
-    /// 节点名称；失焦提交时作为一次可撤销编辑。
+    /// 带“当前使用：”前缀的完整资源版本说明，供高级设置弹窗展示。
+    /// </summary>
+    public string ResourceVersionDisplayText
+        => string.Format(I18nService.Instance.Translate("当前使用：{0}"), ResourceVersionText);
+
+    /// <summary>
+    /// 节点名称；失焦提交时作为一次可撤销编辑。持久化名称保持简体中文，界面显示用 <see cref="DisplayName"/> 翻译。
     /// </summary>
     public string Name
     {
@@ -193,8 +200,14 @@ public partial class PuloniaTaskNodeViewModel : ObservableObject
                 return;
             _document.ApplyMutation(() => _model.Name = value, this);
             OnPropertyChanged();
+            OnPropertyChanged(nameof(DisplayName));
         }
     }
+
+    /// <summary>
+    /// 节点名称的界面显示：持久化中文名按当前界面语言翻译，未登记的名称（如用户自定义）原样显示。
+    /// </summary>
+    public string DisplayName => I18nService.Instance.Translate(Name);
 
     /// <summary>
     /// 节点资源定位；允许暂时无效并在保存时统一校验。
@@ -233,6 +246,7 @@ public partial class PuloniaTaskNodeViewModel : ObservableObject
     internal void NotifySettingsApplied()
     {
         OnPropertyChanged(nameof(Name));
+        OnPropertyChanged(nameof(DisplayName));
         OnPropertyChanged(nameof(Path));
         OnPropertyChanged(nameof(RepeatCount));
         OnPropertyChanged(nameof(RepeatBadgeText));
@@ -246,6 +260,7 @@ public partial class PuloniaTaskNodeViewModel : ObservableObject
     internal void NotifyResourceVersionChanged()
     {
         OnPropertyChanged(nameof(ResourceVersionText));
+        OnPropertyChanged(nameof(ResourceVersionDisplayText));
         OnPropertyChanged(nameof(CanUpdateResourceVersion));
         OnPropertyChanged(nameof(HasResourceUpdate));
         OnPropertyChanged(nameof(HasResourceNotice));
@@ -419,6 +434,7 @@ public partial class PuloniaTaskNodeViewModel : ObservableObject
     internal void NotifyNameChanged()
     {
         OnPropertyChanged(nameof(Name));
+        OnPropertyChanged(nameof(DisplayName));
     }
 
     /// <summary>

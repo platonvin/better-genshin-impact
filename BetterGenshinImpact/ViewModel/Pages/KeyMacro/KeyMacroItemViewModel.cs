@@ -2,6 +2,7 @@ using BetterGenshinImpact.Core.Config;
 using BetterGenshinImpact.GameTask.KeyMacro;
 using BetterGenshinImpact.GameTask.KeyMacro.Script;
 using BetterGenshinImpact.Model;
+using BetterGenshinImpact.Service.I18n;
 using BetterGenshinImpact.Service.KeyMacro;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -196,18 +197,18 @@ public partial class KeyMacroItemViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// 列表中显示的快捷键
+    /// 列表中显示的快捷键，未设置时显示占位文案（按当前界面语言翻译）。
     /// </summary>
-    public string ListHotkeyText => string.IsNullOrEmpty(Definition.Hotkey) ? "未设置快捷键" : Definition.Hotkey;
+    public string ListHotkeyText => string.IsNullOrEmpty(Definition.Hotkey) ? I18nService.Instance.Translate("未设置快捷键") : Definition.Hotkey;
 
     /// <summary>
-    /// 触发方式名称
+    /// 触发方式名称，按当前界面语言翻译显示。
     /// </summary>
     public string ModeName => Definition.TriggerMode switch
     {
-        KeyMacroTriggerMode.Hold => "按住循环",
-        KeyMacroTriggerMode.Toggle => "切换循环",
-        _ => "单次"
+        KeyMacroTriggerMode.Hold => I18nService.Instance.Translate("按住循环"),
+        KeyMacroTriggerMode.Toggle => I18nService.Instance.Translate("切换循环"),
+        _ => I18nService.Instance.Translate("单次")
     };
 
     /// <summary>

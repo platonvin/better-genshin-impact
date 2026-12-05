@@ -1,6 +1,7 @@
 using System;
 using BetterGenshinImpact.GameTask.SoloTask;
 using BetterGenshinImpact.Pulonia.Models;
+using BetterGenshinImpact.Service.I18n;
 using BetterGenshinImpact.ViewModel.Pages.Pulonia;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -17,11 +18,11 @@ public partial class PuloniaSoloTaskCreationDialogViewModel : ObservableObject
     /// <summary>要新增的独立任务能力定义。</summary>
     private readonly PuloniaTaskDefinition _definition;
 
-    /// <summary>弹窗标题。</summary>
-    public string WindowTitle => $"添加任务：{DisplayName}";
+    /// <summary>弹窗标题，任务名按当前界面语言翻译；节点持久化名称保持简体中文。</summary>
+    public string WindowTitle => string.Format(I18nService.Instance.Translate("添加任务：{0}"), DisplayName);
 
-    /// <summary>任务显示名称。</summary>
-    public string DisplayName => _definition.DisplayName;
+    /// <summary>任务显示名称，按当前界面语言翻译。</summary>
+    public string DisplayName => I18nService.Instance.Translate(_definition.DisplayName);
 
     /// <summary>任务说明。</summary>
     public string Description => _definition.Description;
@@ -71,7 +72,7 @@ public partial class PuloniaSoloTaskCreationDialogViewModel : ObservableObject
         var name = CanEditName ? TaskName.Trim() : DisplayName;
         if (string.IsNullOrWhiteSpace(name))
         {
-            StatusMessage = "任务名称不能为空。";
+            StatusMessage = I18nService.Instance.Translate("任务名称不能为空。");
             return;
         }
         try

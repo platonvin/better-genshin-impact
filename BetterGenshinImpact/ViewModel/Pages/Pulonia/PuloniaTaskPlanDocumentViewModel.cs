@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading;
 using BetterGenshinImpact.Pulonia.Models;
 using BetterGenshinImpact.Pulonia.Services;
+using BetterGenshinImpact.Service.I18n;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Newtonsoft.Json;
@@ -602,7 +603,7 @@ public partial class PuloniaTaskPlanDocumentViewModel : ObservableObject
 
 
     /// <summary>
-    /// 计算叶子节点的有效参数及每个顶层字段的最后来源（界面展示文本）。
+    /// 计算叶子节点的有效参数及每个顶层字段的最后来源（界面展示文本，按当前界面语言翻译）。
     /// </summary>
     private JObject ResolveEffectiveParameters(PuloniaTask task, IReadOnlyList<PuloniaTask> ancestors,
         out Dictionary<string, string> sources)
@@ -610,10 +611,10 @@ public partial class PuloniaTaskPlanDocumentViewModel : ObservableObject
         var resolution = ResolveParameters(task, ancestors);
         sources = resolution.Sources.ToDictionary(item => item.Key, item => item.Value switch
         {
-            PuloniaParameterLayer.Default => "能力默认值",
-            PuloniaParameterLayer.Settings => "共享设置",
-            PuloniaParameterLayer.Node => "本任务",
-            _ => "本次调用覆盖"
+            PuloniaParameterLayer.Default => I18nService.Instance.Translate("能力默认值"),
+            PuloniaParameterLayer.Settings => I18nService.Instance.Translate("共享设置"),
+            PuloniaParameterLayer.Node => I18nService.Instance.Translate("本任务"),
+            _ => I18nService.Instance.Translate("本次调用覆盖")
         }, StringComparer.Ordinal);
         return resolution.Parameters;
     }

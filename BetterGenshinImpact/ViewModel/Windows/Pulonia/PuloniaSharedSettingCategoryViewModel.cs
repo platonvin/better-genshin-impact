@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using BetterGenshinImpact.Pulonia.Models;
+using BetterGenshinImpact.Service.I18n;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace BetterGenshinImpact.ViewModel.Windows.Pulonia;
@@ -20,11 +21,15 @@ public partial class PuloniaSharedSettingCategoryViewModel : ObservableObject
 
     /// <summary>编辑对象在本类别中覆盖的项数。</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasOverrides))]
+    [NotifyPropertyChangedFor(nameof(HasOverrides), nameof(OverrideToolTip))]
     private int _overrideCount;
 
     /// <summary>本类别有覆盖项。</summary>
     public bool HasOverrides => OverrideCount > 0;
+
+    /// <summary>覆盖项数的悬停说明，按当前界面语言翻译。</summary>
+    public string OverrideToolTip
+        => string.Format(I18nService.Instance.Translate("有 {0} 项修改"), OverrideCount);
 
     /// <summary>影响任务数说明；为空时不显示。</summary>
     [ObservableProperty]

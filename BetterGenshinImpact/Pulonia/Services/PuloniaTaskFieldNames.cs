@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BetterGenshinImpact.Service.I18n;
 
 namespace BetterGenshinImpact.Pulonia.Services;
 
@@ -101,8 +102,8 @@ public static class PuloniaTaskFieldNames
     };
 
     /// <summary>
-    /// 返回字段的中文显示名；未登记的字段原样返回传入的字段名。
+    /// 返回字段的中文显示名；未登记的字段原样返回传入的字段名。显示名按当前界面语言翻译，键保持蛇形英文不变。
     /// </summary>
     /// <param name="key">蛇形字段名；调用方负责先把驼峰或帕斯卡命名转换为蛇形。</param>
-    public static string GetDisplayName(string key) => Names.TryGetValue(key, out var name) ? name : key;
+    public static string GetDisplayName(string key) => Names.TryGetValue(key, out var name) ? I18nService.Instance.Translate(name) : key;
 }

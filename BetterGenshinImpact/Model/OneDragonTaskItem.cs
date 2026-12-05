@@ -17,6 +17,7 @@ using BetterGenshinImpact.GameTask.Common;
 using BetterGenshinImpact.GameTask.Common.Job;
 using BetterGenshinImpact.GameTask.Runtime;
 using BetterGenshinImpact.GameTask.SoloTask;
+using BetterGenshinImpact.Service.I18n;
 using BetterGenshinImpact.ViewModel.Pages;
 using Microsoft.Extensions.Logging;
 
@@ -40,6 +41,12 @@ public partial class OneDragonTaskItem : ObservableObject
     ];
 
     [ObservableProperty] private string _name;
+
+    /// <summary>
+    /// 任务名的界面显示：内置中文名按当前界面语言翻译；用户自定义名原样显示。
+    /// 执行分支（<see cref="InitAction"/>）与内置判断（<see cref="IsBuiltIn"/>）继续使用原始 <see cref="Name"/>。
+    /// </summary>
+    public string DisplayName => I18nService.Instance.Translate(Name);
 
     [ObservableProperty] private string _id = Guid.NewGuid().ToString();
 

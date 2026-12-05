@@ -5,6 +5,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text.Json;
 using BetterGenshinImpact.Model;
+using BetterGenshinImpact.Service.I18n;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Newtonsoft.Json.Linq;
 
@@ -26,9 +27,15 @@ public partial class PuloniaJsScriptSettingFieldViewModel : ObservableObject
     public string Label { get; }
 
     /// <summary>
-    /// settings_ui 中声明的控件类型。
+    /// settings_ui 中声明的控件类型。技术标识，不翻译，分支判断依赖原文。
     /// </summary>
     public string Type { get; }
+
+    /// <summary>
+    /// 不支持的设置类型的完整错误提示，按当前界面语言翻译。
+    /// </summary>
+    public string UnsupportedTypeText
+        => string.Format(I18nService.Instance.Translate("不支持的脚本设置类型：{0}"), Type);
 
     /// <summary>
     /// 单选字段的候选值。

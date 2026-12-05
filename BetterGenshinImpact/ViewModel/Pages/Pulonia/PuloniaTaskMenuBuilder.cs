@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using BetterGenshinImpact.Pulonia.Models;
+using BetterGenshinImpact.Service.I18n;
 
 namespace BetterGenshinImpact.ViewModel.Pages.Pulonia;
 
@@ -11,7 +12,7 @@ namespace BetterGenshinImpact.ViewModel.Pages.Pulonia;
 public static class PuloniaTaskMenuBuilder
 {
     /// <summary>
-    /// 独立任务子菜单的标题。
+    /// 独立任务子菜单的标题。菜单在页面建立时一次生成，显示文字按生成时的界面语言翻译。
     /// </summary>
     public const string SoloTaskMenuHeader = "独立任务";
 
@@ -41,7 +42,7 @@ public static class PuloniaTaskMenuBuilder
         var soloMenu = BuildSoloTaskMenu(all);
         if (soloMenu.Count > 0)
         {
-            menu.Add(PuloniaTaskMenuItemViewModel.Submenu(SoloTaskMenuHeader, soloMenu));
+            menu.Add(PuloniaTaskMenuItemViewModel.Submenu(I18nService.Instance.Translate(SoloTaskMenuHeader), soloMenu));
         }
 
         // 2. 非独立任务按任务类型去重：已知类型按固定顺序和固定文字，未知类型排在后面并使用显示名
@@ -54,7 +55,7 @@ public static class PuloniaTaskMenuBuilder
         {
             if (others.Any(definition => definition.TaskType == taskType))
             {
-                menu.Add(PuloniaTaskMenuItemViewModel.Leaf(header, taskType));
+                menu.Add(PuloniaTaskMenuItemViewModel.Leaf(I18nService.Instance.Translate(header), taskType));
             }
         }
 
@@ -100,10 +101,11 @@ public static class PuloniaTaskMenuBuilder
     }
 
     /// <summary>
-    /// 取菜单显示名；能力没有显示名时退回任务类型。
+    /// 取菜单显示名，按当前界面语言翻译；能力没有显示名时退回任务类型。
     /// </summary>
     /// <param name="definition">能力定义。</param>
     /// <returns>显示名。</returns>
     private static string DisplayNameOf(PuloniaTaskDefinition definition)
-        => string.IsNullOrWhiteSpace(definition.DisplayName) ? definition.TaskType : definition.DisplayName;
+        => string.IsNullOrWhiteSpace(definition.DisplayName) ? definition.TaskType : I18nService.Instance.Translate(definition.DisplayName);
+
 }

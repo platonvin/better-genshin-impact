@@ -10,6 +10,7 @@ using System.Windows.Threading;
 using BetterGenshinImpact.Pulonia.Models;
 using BetterGenshinImpact.Pulonia.Remote;
 using BetterGenshinImpact.Pulonia.Services;
+using BetterGenshinImpact.Service.I18n;
 using BetterGenshinImpact.View.Windows;
 using BetterGenshinImpact.ViewModel.Pages.Pulonia;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -92,6 +93,12 @@ public partial class PuloniaTaskHistoryViewModel : ViewModel, IDisposable
     /// 本地保存目录，供用户定位历史文件；不会自动上传。
     /// </summary>
     public string StorageDirectory { get; }
+
+    /// <summary>
+    /// 带“记录保存在本机：”前缀的完整目录说明，按当前界面语言翻译。
+    /// </summary>
+    public string StorageDirectoryToolTip
+        => string.Format(I18nService.Instance.Translate("记录保存在本机：{0}"), StorageDirectory);
 
     /// <summary>
     /// 当前选中的进程内运行状态或本地历史。
@@ -192,7 +199,7 @@ public partial class PuloniaTaskHistoryViewModel : ViewModel, IDisposable
         _overview = runOverview ?? new PuloniaRunOverview(taskService, store, PuloniaInstanceKey.Primary);
         _dispatcher = runDispatcher;
         StorageDirectory = store.RootDirectory;
-        _typeNames = taskService.Definitions.ToDictionary(item => item.TaskType, item => item.DisplayName);
+        _typeNames = taskService.Definitions.ToDictionary(item => item.TaskType, item => I18nService.Instance.Translate(item.DisplayName));
         // 给一批节点结果与本次完成的路线一个合并窗口，不阻塞 UI 线程。
         _eventRefresh = new PuloniaCoalescedRefresh(() => RefreshAsync(), TimeSpan.FromMilliseconds(100));
         _taskService.RunChanged += OnRunChanged;

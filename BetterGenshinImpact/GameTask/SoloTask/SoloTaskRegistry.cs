@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using BetterGenshinImpact.GameTask.Runtime;
+using BetterGenshinImpact.Service.I18n;
 
 namespace BetterGenshinImpact.GameTask.SoloTask;
 
@@ -103,12 +104,12 @@ public sealed partial class SoloTaskRegistry
     public SoloTaskDescriptor? FindByType(Type taskType) => _byType.GetValueOrDefault(taskType);
 
     /// <summary>
-    /// 返回任务显示名；未注册时返回标识本身。
+    /// 返回任务显示名；未注册时返回标识本身。显示名按当前界面语言翻译，数据层的标识与特性原文保持简体中文。
     /// </summary>
     /// <param name="taskId">任务标识。</param>
     /// <returns>显示名。</returns>
     public string GetDisplayName(string? taskId)
-        => TryGet(taskId, out var descriptor) ? descriptor.DisplayName : taskId ?? string.Empty;
+        => TryGet(taskId, out var descriptor) ? I18nService.Instance.Translate(descriptor.DisplayName) : taskId ?? string.Empty;
 
     /// <summary>
     /// 返回指定入口可用的任务。

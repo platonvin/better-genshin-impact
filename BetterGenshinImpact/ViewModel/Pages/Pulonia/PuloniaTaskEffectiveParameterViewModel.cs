@@ -1,7 +1,9 @@
+using BetterGenshinImpact.Service.I18n;
+
 namespace BetterGenshinImpact.ViewModel.Pages.Pulonia;
 
 /// <summary>
-/// 展示一个有效参数的最终 JSON 值及其最近来源。
+/// 展示一个有效参数的最终 JSON 值及其最近来源。来源说明按当前界面语言翻译显示。
 /// </summary>
 public sealed class PuloniaTaskEffectiveParameterViewModel
 {
@@ -19,6 +21,12 @@ public sealed class PuloniaTaskEffectiveParameterViewModel
     /// 最后覆盖该参数的位置说明。
     /// </summary>
     public string Source { get; }
+
+    /// <summary>
+    /// 带“来源：”前缀的完整位置说明，供悬停提示展示。
+    /// </summary>
+    public string SourceToolTip
+        => string.Format(I18nService.Instance.Translate("来源：{0}"), Source);
 
     /// <summary>
     /// 建立一行有效参数预览。
