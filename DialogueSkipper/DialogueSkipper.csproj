@@ -7,27 +7,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Platforms>x64</Platforms>
     <LangVersion>latest</LangVersion>
-    <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>DialogueSkipper</RootNamespace>
     <AssemblyName>DialogueSkipper</AssemblyName>
-    <Description>Pixel-watch Genshin dialogue skipper: template matching plus simulated input only.</Description>
+    <Description>Pixel-watch Genshin dialogue F-spammer: one file, no dependencies.</Description>
   </PropertyGroup>
-
-  <ItemGroup>
-    <!-- Same OpenCvSharp line as the fork (BetterGenshinImpact.csproj). -->
-    <PackageReference Include="OpenCvSharp4" Version="4.11.0.20250507" />
-    <PackageReference Include="OpenCvSharp4.Windows" Version="4.11.0.20250507" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\Fischless.GameCapture\Fischless.GameCapture.csproj" />
-    <ProjectReference Include="..\Fischless.WindowsInput\Fischless.WindowsInput.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Update="Assets\*.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
 
 </Project>
