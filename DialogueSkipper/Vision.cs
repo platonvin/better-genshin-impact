@@ -115,6 +115,20 @@ internal sealed class Vision : IDisposable
     }
 
     /// <summary>
+    /// Loading-screen veto: Genshin loading screens are blank white. While one
+    /// is up, dialogue signals are meaningless, so the tick must wait WITHOUT
+    /// touching the idle counter (a long load between scenes is not the end of
+    /// dialogue). Trick borrowed from 1hubert/genshin-dialogue-autoskip (MIT).
+    /// </summary>
+    /// <param name="frame">BGR capture.</param>
+    public static bool IsLoadingScreen(Mat frame)
+    {
+        // Mean over the full frame is one cheap pass; loading white is ~255.
+        var mean = Cv2.Mean(frame);
+        return mean.Val0 > 235 && mean.Val1 > 235 && mean.Val2 > 235;
+    }
+
+    /// <summary>
     /// Tests whether regular dialogue is active (the talk-UI gate icon is visible).
     /// </summary>
     /// <param name="gray">Grayscale capture.</param>

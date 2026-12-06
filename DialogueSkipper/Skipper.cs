@@ -226,7 +226,9 @@ internal sealed class Skipper : IDisposable
                 Notice($"Loop error (continuing): {ex.Message}");
             }
 
-            Thread.Sleep(TickMs);
+            // Humanizer jitter (borrowed from 1hubert/genshin-dialogue-autoskip):
+            // a fixed 200ms period is machine-perfect; ±40ms is not.
+            Thread.Sleep(TickMs + Random.Shared.Next(-40, 41));
         }
     }
 
@@ -267,6 +269,14 @@ internal sealed class Skipper : IDisposable
         if (frame is null || frame.Frame.Empty())
         {
             Notice("Capture returned no frame - retrying.");
+            return;
+        }
+
+        // Loading screens are blank white: wait them out without touching the
+        // idle counter, so a load between scenes never reads as "dialogue done".
+        if (Vision.IsLoadingScreen(frame.Frame))
+        {
+            Notice("Loading screen - waiting (idle counter held).");
             return;
         }
 
