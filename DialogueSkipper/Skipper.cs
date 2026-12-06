@@ -355,7 +355,35 @@ internal sealed class Skipper : IDisposable
         Console.WriteLine($"[DialogueSkipper] {what}");
     }
 
-    /// <summary>Stops the loop with a reason; re-arm with F10.</summary>
+    /// <summary>
+    /// Diagnostic: captures one frame through the real pipeline and saves it.
+    /// </summary>
+    /// <param name="path">Destination PNG path.</param>
+    /// <returns>True when a non-empty frame was saved.</returns>
+    public bool TrySaveShot(string path)
+    {
+        var hWnd = GameWindow.FindGameWindow();
+        if (hWnd == nint.Zero)
+        {
+            Console.WriteLine("[DialogueSkipper] Game window not found (YuanShen / GenshinImpact).");
+            return false;
+        }
+
+        _hWnd = hWnd;
+        RestartCapture();
+        using var frame = _capture?.Capture();
+        if (frame is null || frame.Frame.Empty())
+        {
+            Console.WriteLine("[DialogueSkipper] Capture returned no usable frame.");
+            return false;
+        }
+
+        Console.WriteLine($"[DialogueSkipper] Frame: {frame.Frame.Width}x{frame.Frame.Height}.");
+        Cv2.ImWrite(path, frame.Frame);
+        return true;
+    }
+
+    /// <summary>Stops the loop with a reason; restart the tool to run again.</summary>
     /// <param name="reason">Message printed to the console.</param>
     private void StopRunning(string reason)
     {
