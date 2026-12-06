@@ -1,24 +1,19 @@
 # DialogueSkipper
 
-Tiny English Genshin dialogue skipper. Pixel-watch plus simulated input only:
-no injection, no memory reads, no OCR, no neural models.
+Tiny Genshin dialogue F-spammer. Pixel-watch plus simulated input only:
+no injection, no memory reads, no OCR, no neural models, no clicks, no hotkeys.
 
-What it does:
+What it does: while this runs AND the game is in the foreground AND any
+dialogue UI is visible, it presses F about 5 times a second. That advances
+lines and confirms the default-highlighted choice. When the dialogue is
+gone it goes quiet until the next one. Close the window (or Ctrl+C) to stop.
 
-- Advances regular dialogue with background SPACE.
-- Clicks choice screens by template: the yellow priority mark first,
-  otherwise the TOPMOST (first) choice bubble. There is no text reading,
-  so on any choice the first option is always picked.
-- Auto-stops when the dialogue is done and prints a message; press F10 to re-arm.
+## Controls
 
-## Hotkeys
-
-- F10: start / pause (also re-arms after an auto-stop).
-- F12: exit.
-- Hold Alt (anywhere): suspend while held.
-
-The keys are registered globally, so they work while the game has focus.
-If registration fails (already taken), the console falls back to local keys.
+There are none, on purpose: global hotkey registration can silently fail
+(key already taken elsewhere) and leave a dead tool behind. Running the exe
+is the on-switch; closing the window (or Ctrl+C) is the off-switch.
+Hold Alt (anywhere) to suspend while held.
 
 ## Done detection (combined, language-independent)
 
@@ -38,10 +33,8 @@ dialogue is latched (not advancing) and the loop stops with a message.
 ## Foreground discipline
 
 Every tick verifies the Genshin window (YuanShen / GenshinImpact) owns the
-foreground. Ticks without it are skipped entirely: option clicks are
-foreground mouse clicks, and a click that cannot land must never fire.
-Background SPACE would still reach the game, but a tick that cannot click
-does not act at all.
+foreground. Ticks without it are skipped entirely: F goes to the focused
+window, and a press that cannot land in the game must never fire.
 
 ## 16:10 / 16:9 notes
 

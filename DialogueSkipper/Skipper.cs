@@ -1,26 +1,23 @@
 using Fischless.GameCapture;
 using Fischless.WindowsInput;
 using OpenCvSharp;
+using Vanara.PInvoke;
 
 namespace DialogueSkipper;
 
 /// <summary>
-/// Capture-decide-act loop: watches the game frame for dialogue UI and
-/// advances it with simulated input. Pixel-watch plus simulated input only:
-/// no injection, no memory reads, no OCR.
-/// Done-signal is combined and language-independent: the talk gate, choice
-/// presence (priority mark or bubbles), and the advance triangle. When NONE
-/// of the three shows for <see cref="IdleStopTicks"/> consecutive ticks the
-/// loop stops by itself, so one stuck-true signal cannot mean SPACE forever.
-/// A static-talk-hash no-progress guard backs that up for latched gates.
+/// Capture-decide-act loop: watches the game frame for dialogue UI and spams
+/// F while any of it is visible. Pixel-watch plus simulated input only:
+/// no injection, no memory reads, no OCR, no clicks.
+/// Done = NONE of the three done-signals visible: the talk gate, choice
+/// presence (priority mark or bubbles), or the advance triangle. The end of
+/// one dialogue just quiets the loop until the next one starts; a frozen
+/// talk region (150 acts, identical hash) stops it as broken.
 /// </summary>
 internal sealed class Skipper : IDisposable
 {
     /// <summary>Loop period, matching the fork trigger throttle (200 ms).</summary>
     private const int TickMs = 200;
-
-    /// <summary>Consecutive signal-free ticks before auto-stop (~2 s).</summary>
-    private const int IdleStopTicks = 10;
 
     /// <summary>Acts with an identical talk-region hash before the no-progress guard fires.</summary>
     private const int NoProgressMaxActs = 150;
@@ -37,7 +34,7 @@ internal sealed class Skipper : IDisposable
     /// <summary>BitBlt frame source bound to the game window.</summary>
     private IGameCapture? _capture;
 
-    /// <summary>Shared simulated-input device (foreground mouse).</summary>
+    /// <summary>Shared simulated-input device (foreground keyboard).</summary>
     private readonly InputSimulator _input = new();
 
     /// <summary>Template and triangle vision.</summary>
@@ -60,6 +57,9 @@ internal sealed class Skipper : IDisposable
 
     /// <summary>Talk-region hash at the previous act.</summary>
     private ulong _lastTalkHash;
+
+    /// <summary>Whether a dialogue was on screen at the previous tick.</summary>
+    private bool _inDialogue;
 
     /// <summary>Whether a previous-act hash exists yet.</summary>
     private bool _hasTalkHash;
@@ -122,36 +122,23 @@ internal sealed class Skipper : IDisposable
     }
 
     /// <summary>
-    /// Toggles between skipping and paused. Re-arming re-resolves the game
-    /// window, rebinds capture and resets both stop guards.
+    /// Starts watching: resolves the game window, binds capture and starts
+    /// the loop. If the game is not running yet it keeps waiting for it.
+    /// There is no pause key: closing the console (or Ctrl+C) stops everything.
     /// </summary>
-    public void Toggle()
+    public void Start()
     {
         lock (_stateLock)
         {
-            if (_running)
-            {
-                _running = false;
-                Console.WriteLine("[DialogueSkipper] Paused. Press F10 to resume, F12 to exit.");
-                return;
-            }
-
-            var hWnd = GameWindow.FindGameWindow();
-            if (hWnd == nint.Zero)
-            {
-                Console.WriteLine("[DialogueSkipper] Game window not found (YuanShen / GenshinImpact). Start the game first.");
-                return;
-            }
-
-            _hWnd = hWnd;
-            RestartCapture();
             _idleTicks = 0;
             _sameHashActs = 0;
             _hasTalkHash = false;
+            _inDialogue = false;
             _running = true;
             EnsureLoopThread();
-            Console.WriteLine("[DialogueSkipper] Skipping. First choice option is always picked.");
         }
+
+        Console.WriteLine("[DialogueSkipper] Watching. Start or resume any dialogue in the game.");
     }
 
     /// <summary>Stops the loop and releases capture and vision.</summary>
@@ -251,17 +238,27 @@ internal sealed class Skipper : IDisposable
             return;
         }
 
+        // Bind (or rebind) the game window lazily so the tool can be started
+        // before the game. Throttled notice instead of spam.
         if (_hWnd == nint.Zero)
         {
-            StopRunning("Game window handle was lost. Press F10 to re-arm.");
-            return;
+            var found = GameWindow.FindGameWindow();
+            if (found == nint.Zero)
+            {
+                Notice("Game window not found (YuanShen / GenshinImpact) - waiting for the game.");
+                return;
+            }
+
+            _hWnd = found;
+            RestartCapture();
+            Notice("Game window found - watching.");
         }
 
-        // Foreground discipline: never blind-click. Background SPACE would
-        // still land, but a tick that cannot click must not act at all.
+        // Foreground discipline: never blind-press. F goes to the focused
+        // window, so a tick without game foreground must not act at all.
         if (!GameWindow.IsForeground(_hWnd))
         {
-            Notice("Game is not in the foreground - tick skipped (no blind clicks).");
+            Notice("Game is not in the foreground - tick skipped (no blind presses).");
             return;
         }
 
@@ -287,16 +284,21 @@ internal sealed class Skipper : IDisposable
         var hasTriangle = _vision.TryFindAdvanceTriangle(frame.Frame);
 
         // Combined done-signal: any one of the three means dialogue is on screen.
+        // No auto-stop here on purpose: the tool watches all session, so the
+        // end of one dialogue just quiets it until the next one starts.
         if (!inTalk && !hasPriority && options.Count == 0 && !hasTriangle)
         {
             lock (_stateLock)
             {
-                _idleTicks++;
-                if (_idleTicks >= IdleStopTicks)
+                if (_inDialogue)
                 {
-                    StopRunning("No dialogue UI for ~2s - dialogue is done. Press F10 to re-arm.");
-                    return;
+                    _inDialogue = false;
+                    Console.WriteLine("[DialogueSkipper] Dialogue done - watching for the next one.");
                 }
+
+                _idleTicks = 0;
+                _sameHashActs = 0;
+                _hasTalkHash = false;
             }
 
             return;
@@ -305,44 +307,19 @@ internal sealed class Skipper : IDisposable
         lock (_stateLock)
         {
             _idleTicks = 0;
+            if (!_inDialogue)
+            {
+                _inDialogue = true;
+                Console.WriteLine("[DialogueSkipper] Dialogue detected - spamming F.");
+            }
         }
 
-        if (hasPriority)
-        {
-            ClickRect(frame, priorityRect, "priority mark");
-        }
-        else if (options.Count > 0)
-        {
-            ClickRect(frame, options[0], "first option");
-        }
-        else
-        {
-            GameWindow.PostBackgroundSpace(_hWnd);
-            AfterAct(gray, "advance (SPACE)");
-        }
+        // Dumb by design: one F press per tick advances lines and confirms
+        // the default-highlighted choice. No clicks, no reading.
+        _input.Keyboard.KeyPress(User32.VK.VK_F);
+        AfterAct(gray, "F");
 
         Thread.Sleep(SettleMs);
-    }
-
-    /// <summary>Foreground-clicks a frame rect mapped to screen coordinates.</summary>
-    /// <param name="frame">Capture carrying the screen origin.</param>
-    /// <param name="rect">Target rect in frame coordinates.</param>
-    /// <param name="what">Short log label.</param>
-    private void ClickRect(GameCaptureFrame frame, Rect rect, string what)
-    {
-        var origin = frame.CaptureRect;
-        if (origin is null)
-        {
-            Notice("Capture origin unknown - click skipped (no blind clicks).");
-            return;
-        }
-
-        var x = origin.Value.Left + rect.X + rect.Width / 2;
-        var y = origin.Value.Top + rect.Y + rect.Height / 2;
-        GameWindow.ForegroundClick(x, y, _input);
-
-        using var gray = frame.Frame.CvtColor(ColorConversionCodes.BGR2GRAY);
-        AfterAct(gray, $"click {what} @({x},{y})");
     }
 
     /// <summary>
@@ -370,7 +347,7 @@ internal sealed class Skipper : IDisposable
             _hasTalkHash = true;
             if (_sameHashActs >= NoProgressMaxActs)
             {
-                StopRunning($"No progress after {NoProgressMaxActs} acts (talk region frozen) - stopped. Press F10 to re-arm.");
+                StopRunning($"No progress after {NoProgressMaxActs} F presses (talk region frozen) - stopped as broken. Restart the tool to try again.");
                 return;
             }
         }

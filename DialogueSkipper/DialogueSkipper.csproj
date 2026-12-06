@@ -22,8 +22,6 @@
   <ItemGroup>
     <ProjectReference Include="..\Fischless.GameCapture\Fischless.GameCapture.csproj" />
     <ProjectReference Include="..\Fischless.WindowsInput\Fischless.WindowsInput.csproj" />
-    <!-- Global F10/F12 hotkeys need a Win32 message pump; HotkeyHook owns the hidden window. -->
-    <ProjectReference Include="..\Fischless.HotkeyCapture\Fischless.HotkeyCapture.csproj" />
   </ItemGroup>
 
   <ItemGroup>
